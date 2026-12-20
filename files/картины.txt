@@ -1,0 +1,6 @@
+painting1.webp
+painting2.webp
+painting3.webp
+painting4.webp
+painting5.webp
+painting6.webp

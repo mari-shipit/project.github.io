@@ -1,5 +1,5 @@
 /* ==========================================================
-   КОМНАТА (room.html)
+   КОМНАТА (room.html) — адаптивная версия
    ========================================================== */
 
 @keyframes modalPop {
@@ -7,11 +7,16 @@
     to   { opacity: 1; transform: none; }
 }
 
+* { -webkit-tap-highlight-color: transparent; }
+
+button, .wax-seal-btn, #chestImg { touch-action: manipulation; }
+
 body {
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
+    height: 100dvh;          /* учитывает адресную строку на телефонах */
     margin: 0;
     overflow: hidden;
     font-family: 'Courier New', Courier, monospace;
@@ -21,24 +26,41 @@ body {
 
 /* ---------- Комната (пол, потолок, стены) ---------- */
 .room {
+    --ix: 15%;          /* насколько задняя стена отступает от краёв по горизонтали */
+    --iy: 15%;          /* ...и по вертикали */
+    --floor-h: 35%;     /* высота пола */
     height: 100%;
     width: 100%;
     display: grid;
     justify-content: center;
     align-items: end;
 }
-.floor {
-    position: absolute;
-    width: 100vw;
-    height: 35%;
-    mix-blend-mode: multiply;
-    pointer-events: none;
-}
+.floor,
 .walls {
     position: absolute;
     width: 100vw;
-    height: 100%;
     pointer-events: none;
+}
+.floor { mix-blend-mode: multiply; }
+.walls { height: 100%; }
+
+.floor-bottom {
+    height: var(--floor-h);
+    clip-path: polygon(var(--ix) 0%, calc(100% - var(--ix)) 0%, 100% 100%, 0% 100%);
+    background: linear-gradient(31deg, #75727074 0%, #454442bd 60%, #1a100a 100%);
+}
+.floor-top {
+    height: 100%;
+    clip-path: polygon(0% 0%, 100% 0%, calc(100% - var(--ix)) var(--iy), var(--ix) var(--iy));
+    background: linear-gradient(31deg, #2e2e2e 0%, #111111 100%);
+}
+.wall-left {
+    clip-path: polygon(0% 0%, var(--ix) var(--iy), var(--ix) calc(100% - var(--floor-h)), 0% 100%);
+    background: linear-gradient(31deg, #1c1c1c 0%, #0f0f0f 100%);
+}
+.wall-right {
+    clip-path: polygon(calc(100% - var(--ix)) var(--iy), 100% 0%, 100% 100%, calc(100% - var(--ix)) calc(100% - var(--floor-h)));
+    background: linear-gradient(31deg, #3a3a3a 0%, #1a1a1a 100%);
 }
 
 .room-container {
@@ -60,18 +82,27 @@ body {
 .chest-view.active,
 .letter-view.active { display: flex; }
 
+/* Размеры считаются от ширины/высоты экрана, всё остальное — от них */
+.chest-view  { --chest-w:  min(350px, 88vw, 52vh); }
+.letter-view { --letter-w: min(700px, 94vw, 130vh); }
+@supports (height: 100dvh) {
+    .chest-view  { --chest-w:  min(350px, 88vw, 52dvh); }
+    .letter-view { --letter-w: min(700px, 94vw, 130dvh); }
+}
+
 #chestImg {
-    width: 350px;
+    width: var(--chest-w);
     height: auto;
+    cursor: pointer;
 }
 
 /* Записка рядом с сундуком */
 .bottom-btn {
     position: absolute;
-    bottom: -68px;
+    bottom: calc(var(--chest-w) * -0.19);
     left: 78%;
     transform: translateX(-50%);
-    width: 90px;
+    width: calc(var(--chest-w) * 0.26);
     padding: 0;
     background: none;
     border: none;
@@ -84,24 +115,29 @@ body {
     width: 100%;
     height: auto;
 }
-.bottom-btn:hover {
-    transform: translateX(-50%) scale(1.08);
-    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
-}
+.bottom-btn:active { transform: translateX(-50%) scale(0.95); }
 
 /* ---------- Конверт ---------- */
 #letterView {
-    width: 700px;
-    height: 350px;
+    width: var(--letter-w);
+    height: auto;
     background-color: #c4b9ad;
+}
+.letter-image {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 .wax-seal-btn {
     position: absolute;
     bottom: 20%;
-    left: 45%;
-    width: 80px;
-    height: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    width: calc(var(--letter-w) * 0.115);
+    height: auto;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     background-color: #8b0000;
     border: 3px solid #5a0000;
@@ -110,11 +146,7 @@ body {
     transition: transform 0.2s, box-shadow 0.3s ease-in-out;
     z-index: 10;
 }
-.wax-seal-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(109, 51, 13, 0.6),
-                0 4px 10px rgba(0,0,0,0.6);
-}
+.wax-seal-btn:active { transform: translateX(-50%) scale(0.95); }
 
 /* Крестик (закрытие письма / окна письма) */
 .close-letter-btn {
@@ -126,6 +158,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+    padding: 0;
     background-color: #111;
     border: 2px solid #555;
     border-radius: 4px;
@@ -133,10 +166,6 @@ body {
     cursor: pointer;
     transition: background-color 0.2s, transform 0.2s;
     z-index: 20;
-}
-.close-letter-btn:hover {
-    background-color: #8b0000;
-    transform: scale(1.1);
 }
 .close-letter-btn span {
     position: absolute;
@@ -158,6 +187,8 @@ body {
     display: none;
     justify-content: center;
     align-items: center;
+    padding: 16px;
+    overflow-y: auto;
     background: rgba(0,0,0,0.8);
     z-index: 100;
 }
@@ -166,9 +197,11 @@ body {
 /* ---------- Окно с запиской ---------- */
 .letter-modal {
     position: relative;
-    width: 90%;
+    width: 100%;
     max-width: 560px;
     max-height: 80vh;
+    max-height: 80dvh;
+    margin: auto;
     display: flex;
     flex-direction: column;
     color: #3b2a1a;
@@ -193,8 +226,9 @@ body {
 /* ---------- Окно ввода имени ---------- */
 .modal-content {
     position: relative;
-    width: 90%;
+    width: 100%;
     max-width: 420px;
+    margin: auto;
     padding: 34px 30px 28px;
     text-align: center;
     color: #3b2a1a;
@@ -240,7 +274,7 @@ body {
     margin: 18px 0 6px;
     padding: 12px 14px;
     font-family: inherit;
-    font-size: 18px;
+    font-size: 18px;      /* меньше 16px iOS при фокусе увеличивает страницу */
     text-align: center;
     color: #3b2a1a;
     background: rgba(255,255,255,0.45);
@@ -281,11 +315,6 @@ body {
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
 }
-.modal-content button:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.15);
-    box-shadow: 0 5px 12px rgba(0,0,0,0.5);
-}
 .modal-content button:active {
     transform: translateY(1px);
     box-shadow: 0 1px 4px rgba(0,0,0,0.5);
@@ -297,7 +326,63 @@ body {
     border: 2px solid #8a6a4a;
     box-shadow: none;
 }
-.modal-content .btn-secondary:hover {
-    background: rgba(92,58,33,0.12);
-    box-shadow: none;
+
+/* ==========================================================
+   HOVER — только там, где есть мышь (на телефонах «залипает»)
+   ========================================================== */
+@media (hover: hover) {
+    .bottom-btn:hover {
+        transform: translateX(-50%) scale(1.08);
+        filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
+    }
+    .wax-seal-btn:hover {
+        transform: translateX(-50%) scale(1.05);
+        box-shadow: 0 4px 15px rgba(109, 51, 13, 0.6),
+                    0 4px 10px rgba(0,0,0,0.6);
+    }
+    .close-letter-btn:hover {
+        background-color: #8b0000;
+        transform: scale(1.1);
+    }
+    .modal-content button:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.15);
+        box-shadow: 0 5px 12px rgba(0,0,0,0.5);
+    }
+    .modal-content .btn-secondary:hover {
+        background: rgba(92,58,33,0.12);
+        box-shadow: none;
+    }
+}
+
+/* ==========================================================
+   ТЕЛЕФОНЫ
+   ========================================================== */
+@media (max-width: 600px) {
+    /* Крестик не должен вылезать за край экрана */
+    .close-letter-btn {
+        top: -12px;
+        right: -8px;
+        width: 44px;       /* удобная зона нажатия */
+        height: 44px;
+    }
+
+    .letter-scroll {
+        padding: 24px 18px;
+        font-size: 16px;
+    }
+
+    .modal-content { padding: 28px 18px 22px; }
+    .modal-content h2 { font-size: 22px; letter-spacing: 2px; }
+    .modal-content p  { font-size: 16px; }
+    .modal-content button { padding: 10px 18px; font-size: 16px; }
+}
+
+/* Вертикальный телефон: комната как узкий коридор */
+@media (max-width: 600px) and (orientation: portrait) {
+    .room {
+        --ix: 11%;
+        --iy: 8%;
+        --floor-h: 30%;
+    }
 }

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Картинная галерея</title>
+    <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+    <!-- Шторы по краям (поверх всего, клики пропускают) -->
+    <div class="curtain curtain-left"></div>
+    <div class="curtain curtain-right"></div>
+
+    <!-- Прокручиваемая лента с картинами -->
+    <main class="gallery" id="gallery" aria-label="Картинная галерея">
+        <div class="track" id="track"></div>
+    </main>
+
+    <script src="gallery.js"></script>
+</body>
+</html>

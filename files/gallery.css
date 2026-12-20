@@ -1,0 +1,173 @@
+/* ==========================================================
+   КАРТИННАЯ ГАЛЕРЕЯ
+   Ширина картины одинакова для всех — меняется только здесь (--paint-w).
+   ========================================================== */
+
+:root {
+    --wall:        #c6897e;   /* стена */
+    --curtain:     #75070a;   /* шторы и абажуры */
+    --frame:       #7a5c42;   /* рамы */
+    --light:       #fde8d3;   /* свет лампы */
+    --paint-w:     clamp(200px, min(30vw, 40vh), 520px);   /* ШИРИНА КАРТИНЫ */
+    --gap:         clamp(24px, 6vw, 110px);     /* расстояние между картинами */
+    --side:        clamp(70px, 18vw, 320px);    /* отступ под шторы */
+
+    /* высота верхнего и нижнего положения рамы (от верха экрана) */
+    --top-y:       22%;
+    --bottom-y:    46%;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--wall);
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+/* ---------- Лента с прокруткой ---------- */
+.gallery {
+    position: fixed;
+    inset: 0;
+    overflow-x: auto;      /* ползунок появляется внизу, только если картины не влезают */
+    overflow-y: auto;
+    background: var(--wall);
+    scrollbar-color: var(--curtain) rgba(0, 0, 0, .15);
+}
+.gallery::-webkit-scrollbar { height: 14px; }
+.gallery::-webkit-scrollbar-track { background: rgba(0, 0, 0, .15); }
+.gallery::-webkit-scrollbar-thumb {
+    background: var(--curtain);
+    border-radius: 7px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+}
+
+.track {
+    display: flex;
+    justify-content: center;     /* мало картин — по центру */
+    align-items: stretch;
+    gap: var(--gap);
+    width: max-content;
+    min-width: 100%;
+    height: 100%;
+    min-height: 560px;
+    padding: 0 var(--side);
+}
+
+/* ---------- Одна «ячейка» = лампа + свет + рама ---------- */
+.slot {
+    position: relative;
+    flex: 0 0 var(--paint-w);
+    width: var(--paint-w);
+    height: 100%;
+}
+
+/* Лампа */
+.lamp {
+    position: absolute;
+    top: 6%;
+    left: 50%;
+    width: calc(var(--paint-w) * 0.2);
+    min-width: 44px;
+    height: 56px;
+    transform: translateX(-50%);
+    z-index: 3;
+}
+.lamp::before {                     /* провод */
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: 4px;
+    height: 100vh;
+    margin-left: -2px;
+    background: var(--curtain);
+}
+.lamp::after {                      /* абажур */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--curtain);
+    clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+}
+
+/* Конус света: от лампы вниз, внизу растворяется */
+.light {
+    position: absolute;
+    top: calc(6% + 40px);
+    left: 50%;
+    width: calc(var(--paint-w) * 1.05);
+    height: 82%;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom, var(--light) 0%, var(--light) 72%, rgba(253, 232, 211, 0) 100%);
+    clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Рама с картиной: чередуем высоту */
+.frame {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    z-index: 2;
+    border: clamp(5px, .8vw, 10px) solid var(--frame);
+    background: rgba(122, 92, 66, .35);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+    overflow: hidden;
+}
+.slot:nth-child(odd)  .frame { top: var(--bottom-y); }   /* 1-я, 3-я... — ниже */
+.slot:nth-child(even) .frame { top: var(--top-y); }      /* 2-я, 4-я... — выше */
+
+.frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;      /* высота уже подогнана через aspect-ratio */
+}
+
+/* Серый квадрат-заглушка (нет файла списка / не загрузилась картина) */
+.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+    text-align: center;
+    word-break: break-word;
+    color: #444;
+    font-size: clamp(14px, 1.6vw, 22px);
+    background: #b5b5b5;
+}
+
+/* ---------- Шторы ---------- */
+.curtain {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: clamp(70px, 16vw, 300px);
+    background: var(--curtain);
+    z-index: 10;
+    pointer-events: none;
+}
+.curtain-left {
+    left: 0;
+    clip-path: polygon(0 0, 100% 0, 78% 14%, 40% 36%, 12% 62%, 40% 84%, 75% 100%, 0 100%);
+}
+.curtain-right {
+    right: 0;
+    clip-path: polygon(100% 0, 0 0, 22% 14%, 60% 36%, 88% 62%, 60% 84%, 25% 100%, 100% 100%);
+}
+
+/* ---------- Телефоны ---------- */
+@media (max-width: 600px) {
+    :root {
+        --paint-w: 72vw;
+        --top-y: 28%;
+        --bottom-y: 50%;
+    }
+}
